@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>瑶寨跑酷</title>
+<script src="https://cdn.tailwindcss.com">
+</script>
+<style>*{
+box-sizing:border-box}
+body{
+margin:0;
+overflow:hidden;
+background:linear-gradient(#1E3A8A,#0F172A);
+color:white;
+font-family:"Microsoft YaHei",system-ui}
+/* 游戏画布外框：勿用 ::before 铺底纹，避免与旧版「斜向半透明黄条纹」装饰混淆 */
+.game-frame{
+border:2px solid rgba(30,41,59,.92);
+box-shadow:0 0 0 1px rgba(15,23,42,.4),0 18px 45px rgba(0,0,0,.35);
+background-image:none}
+.game-frame::before,
+.game-frame::after{
+content:none;
+display:none}
+canvas{
+width:100%;
+height:100%;
+display:block;
+border-radius:18px}
+.p{
+animation:p 1s forwards}
+@keyframes p{
+0%,100%{
+opacity:0;
+transform:translate(-50%,-18px)}
+20%,80%{
+opacity:1;
+transform:translate(-50%,0)}
+}
+.s{
+animation:s .35s}
+@keyframes s{
+25%{
+transform:translateX(-8px)}
+50%{
+transform:translateX(8px)}
+75%{
+transform:translateX(-5px)}
+}
+.wood-texture{
+background:linear-gradient(180deg,#7a3f18 0%,#5c2e0f 45%,#4a260c 100%);
+position:relative}
+.wood-texture:before{
+content:none;
+display:none}
+.embroidery-border{
+border:8px solid transparent;
+position:relative;
+padding:16px;
+border-image-slice:1;
+border-image-source:conic-gradient(from 0deg,#8B4513,#CD853F,#8B4513,#DEB887,#8B4513,#CD853F,#8B4513);
+z-index:10}
+.embroidery-border:after{
+content:"";
+position:absolute;
+inset:4px;
+border:2px dashed #CA8A04;
+border-radius:8px;
+pointer-events:none;
+z-index:11}
+.silver-pendant{
+position:absolute;
+width:24px;
+height:36px;
+background:linear-gradient(135deg,#E8E8E8 0%,#C0C0C0 50%,#A8A8A8 100%);
+border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+box-shadow:0 4px 8px rgba(0,0,0,0.3),inset 0 2px 4px rgba(255,255,255,0.5);
+pointer-events:none}
+.wood-btn{
+background:linear-gradient(145deg,#8B4513,#654321);
+border:3px solid #5D3A1A;
+box-shadow:inset 0 2px 4px rgba(255,255,255,0.2),0 4px 8px rgba(0,0,0,0.4);
+transition:all 0.3s ease;
+position:relative;
+z-index:20;
+cursor:pointer}
+.wood-btn:hover{
+transform:translateY(-4px);
+box-shadow:inset 0 2px 4px rgba(255,255,255,0.2),0 8px 16px rgba(192,169,132,0.6)}
+.wood-btn:after{
+content:"";
+position:absolute;
+inset:3px;
+border:1px dashed #CA8A04;
+border-radius:inherit;
+pointer-events:none}
+.wood-card{
+background:linear-gradient(90deg,#8B4513 0%,#A0522D 50%,#8B4513 100%);
+position:relative;
+overflow:hidden;
+border-radius:8px}
+.wood-card:before{
+content:"";
+position:absolute;
+inset:0;
+background:repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(139,69,19,0.3) 20px,rgba(139,69,19,0.3) 21px);
+pointer-events:none}
+.text-outline{
+color:#D4A574;
+text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.silver-text{
+color:#F5F5F5;
+text-shadow:-1px -1px 0 #C0C0C0,1px -1px 0 #C0C0C0,-1px 1px 0 #C0C0C0,1px 1px 0 #C0C0C0,0 0 10px rgba(255,255,255,0.5)}
+.handwrite{
+font-family:cursive,"KaiTi","STKaiti",serif}
+.brass-drum{
+width:48px;
+height:48px;
+background:radial-gradient(circle at 30% 30%,#CD7F32,#8B4513);
+border-radius:50%;
+position:relative;
+box-shadow:inset 0 4px 8px rgba(255,255,255,0.3),0 4px 8px rgba(0,0,0,0.4)}
+.brass-drum:after{
+content:"";
+position:absolute;
+inset:8px;
+border:2px solid #5D3A1A;
+border-radius:50%}
+.drum-shake{
+animation:drumShake 0.15s ease-in-out 2}
+@keyframes drumShake{
+0%,100%{transform:translateX(0)}
+25%{transform:translateX(-3px)}
+75%{transform:translateX(3px)}
+}
+.silver-heart{
+display:inline-block;
+width:20px;
+height:18px;
+background:linear-gradient(135deg,#E8E8E8 0%,#C0C0C0 50%,#A8A8A8 100%);
+clip-path:polygon(10 16,3 12,3 7,5 2,7 2,10 4,13 2,15 2,17 4,17 7,17 12,10 16);
+position:relative;
+box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.heart-cracked{
+background:linear-gradient(135deg,#808080 0%,#606060 50%,#404040 100%);
+position:relative}
+.heart-cracked:after{
+content:"";
+position:absolute;
+top:4px;
+left:10px;
+width:1px;
+height:8px;
+background:#1a1a1a;
+transform:rotate(-15deg)}
+</style>
+</head>
+<body>
+<main class="h-screen flex flex-col gap-3 p-3 sm:p-5">
+<header class="max-w-6xl w-full mx-auto flex justify-between items-center">
+<div>
+<h1 class="text-2xl sm:text-4xl font-black text-yellow-300 tracking-widest">瑶寨跑酷</h1>
+<p class="text-xs sm:text-sm text-blue-100">吊脚楼、梯田、风雨桥中的瑶族文化跑酷</p>
+</div>
+<div class="flex items-center gap-3">
+<div id="mute" class="brass-drum cursor-pointer flex items-center justify-center">
+<div class="w-6 h-6 bg-[#5D3A1A] rounded-full"></div>
+</div>
+</div>
+</header>
+<section id="wrap" class="game-frame relative flex-1 min-h-0 max-w-6xl w-full mx-auto rounded-3xl overflow-hidden bg-sky-200">
+<canvas id="cv">
+</canvas>
+<div class="absolute left-4 top-4 flex gap-2 text-xs sm:text-sm">
+<div class="relative px-4 py-2 rounded-lg" style="background:linear-gradient(135deg,#E8E8E8 0%,#C0C0C0 50%,#A8A8A8 100%);box-shadow:inset 0 2px 4px rgba(255,255,255,0.5),0 4px 8px rgba(0,0,0,0.3)">
+<div class="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[#8B4513] rounded-full" style="border:2px solid #5D3A1A"></div>
+<span class="text-[#1a365d] font-bold">最高 <span id="best" style="text-shadow:0 0 5px rgba(26,54,93,0.3)">0</span></span>
+</div>
+<div class="relative px-4 py-2 rounded-lg wood-card">
+<div class="absolute -top-3 right-1 w-3 h-4 bg-[#CD7F32] rounded-b-full" style="border:1px solid #8B4513"></div>
+<div class="absolute -top-1 right-2 w-2 h-2 bg-[#8B4513] rounded-full"></div>
+<span class="text-outline font-bold">场景 <span id="scene">吊脚楼群</span></span>
+</div>
+</div>
+<div id="tip" class="hidden absolute left-1/2 top-24 z-20 max-w-[90%] px-4 py-3 rounded-2xl bg-[#1a365d]/95 border-2 border-yellow-300 text-yellow-100 text-center shadow-xl">
+</div>
+<div id="start" class="absolute inset-0 z-30 flex items-center justify-center bg-[#0f2545]/75 backdrop-blur">
+<div class="max-w-xl w-[92%] text-center embroidery-border rounded-3xl bg-[#1a365d]/95 relative">
+<div class="silver-pendant" style="top:-18px;left:10%"></div>
+<div class="silver-pendant" style="top:-18px;right:10%"></div>
+<div class="mb-4 relative">
+<div class="text-6xl relative inline-block">
+<div style="width:60px;height:60px;background:linear-gradient(180deg,#8B4513 0%,#A0522D 50%,#8B4513 100%);border-radius:50% 50% 0 0;position:relative">
+<div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:25px solid transparent;border-right:25px solid transparent;border-bottom:15px solid #654321"></div>
+<div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:18px solid #8B4513"></div>
+</div>
+</div>
+</div>
+<h2 class="text-5xl font-black silver-text handwrite my-3">瑶寨跑酷</h2>
+<p class="leading-7 text-blue-50 mb-6">点击屏幕或按空格跳跃，躲避瑶寨生活障碍，收集蓝靛草、糍粑、银饰与瑶绣绷架，解锁梯田和风雨桥场景。</p>
+<button id="go" class="wood-btn px-10 py-4 rounded-2xl text-white font-bold text-lg relative z-10">开始奔跑</button>
+</div>
+</div>
+<div id="over" class="hidden absolute inset-0 z-40 items-center justify-center bg-[#0f2545]/85 backdrop-blur p-4">
+<div class="max-w-2xl embroidery-border rounded-3xl bg-[#1a365d]/95 relative">
+<div class="silver-pendant" style="top:-18px;left:10%"></div>
+<div class="silver-pendant" style="top:-18px;right:10%"></div>
+<h2 class="text-4xl font-black silver-text handwrite text-center my-4">游戏结束</h2>
+<div class="grid grid-cols-3 gap-3 text-center my-5">
+<div class="wood-card rounded-2xl p-4">
+<div style="font-size:20px;margin-bottom:4px">🥇</div>
+<div class="text-outline text-sm">得分</div>
+<b id="fs" class="text-outline text-2xl">0</b>
+</div>
+<div class="wood-card rounded-2xl p-4">
+<div style="font-size:20px;margin-bottom:4px">📏</div>
+<div class="text-outline text-sm">距离</div>
+<b id="fd" class="text-outline text-2xl">0m</b>
+</div>
+<div class="wood-card rounded-2xl p-4">
+<div style="font-size:20px;margin-bottom:4px">🎁</div>
+<div class="text-outline text-sm">道具</div>
+<b id="fi" class="text-outline text-2xl">0</b>
+</div>
+</div>
+<p class="bg-[#0f2545]/70 border border-yellow-300/40 rounded-2xl p-4 leading-7 text-sm sm:text-base text-blue-50">瑶族建筑依山就势，干栏式吊脚楼体现山地生活智慧：上层住人通风防潮，下层堆放农具或饲养牲畜，架空木柱适应坡地并避湿避虫。瑶寨常沿山势、溪流与梯田高低错落展开，青瓦屋顶、木质栏杆、晒台和火塘构成温暖生活空间。风雨桥兼具通行、休憩、集会和遮风避雨功能，连接寨落、田地与山路，也承载歌会节庆记忆。竹林、芭蕉、云雾和层叠梯田环绕村寨，展现瑶族顺应自然、以木构技艺营造家园的生态建筑观。</p>
+<div class="text-center mt-5">
+<button id="re" class="wood-btn px-10 py-4 rounded-2xl text-white font-bold text-lg">重新开始</button>
+</div>
+</div>
+</div>
+</section>
+<footer class="max-w-6xl w-full mx-auto grid grid-cols-4 gap-2 text-center border-4 border-yellow-700 rounded-2xl p-2 wood-texture" style="box-shadow:inset 0 0 20px rgba(0,0,0,0.5)">
+<div class="bg-[#2D1810]/80 rounded-xl py-2 relative">
+<div class="text-outline text-sm">生命</div>
+<div id="hp" class="mt-1"></div>
+</div>
+<div class="bg-[#2D1810]/80 rounded-xl py-2 relative">
+<div style="width:24px;height:24px;margin:0 auto 4px;background:radial-gradient(circle at 30% 30%,#CD7F32,#8B4513);border-radius:50%;border:2px solid #5D3A1A;position:relative">
+<div style="position:absolute;inset:4px;border:1px solid #5D3A1A;border-radius:50%"></div>
+</div>
+<div class="text-outline text-sm">得分</div>
+<div id="score" class="text-outline text-lg font-bold">0</div>
+</div>
+<div class="bg-[#2D1810]/80 rounded-xl py-2 relative">
+<div style="font-size:24px;margin-bottom:4px">👣</div>
+<div class="text-outline text-sm">距离</div>
+<div id="dist" class="text-outline text-lg font-bold">0m</div>
+</div>
+<div class="bg-[#2D1810]/80 rounded-xl py-2 relative">
+<div style="width:28px;height:28px;margin:0 auto 4px;background:linear-gradient(135deg,#166534 0%,#22C55E 50%,#166534 100%);border-radius:4px;border:2px solid #CA8A04;position:relative">
+<div style="position:absolute;top:6px;left:6px;width:14px;height:14px;background:linear-gradient(135deg,#E8E8E8 0%,#C0C0C0 100%);border-radius:50%;border:1px solid #A8A8A8"></div>
+</div>
+<div class="text-outline text-sm">道具</div>
+<div id="cnt" class="text-outline text-lg font-bold">0</div>
+</div>
+</footer>
+</main>
+<script>
+/* 后期更新位置：游戏参数调整区、配色方案修改区、科普文本修改区、场景元素替换区。文化参数集中在 cfg：速度、跳跃、道具分值、科普文本、场景解锁。 */
+const $ = i => document.getElementById(i), 
+      cv = $('cv'), 
+      x = cv.getContext('2d'), 
+      W = $('wrap'), 
+      cfg = {
+        base: 330,
+        max: 760,
+        gain: 8,
+        g: 1950,
+        j: 900,
+        maxJump: 2,
+        maxHp: 3,
+        healRate: .13,
+        gr: .78,
+        it: [
+          ['蓝靛草', 10, '蓝靛草：蓝靛染的核心天然染料'],
+          ['糍粑', 15, '糍粑：瑶族节日必备的传统美食'],
+          ['银饰', 20, '银饰：瑶族女性身份与财富的象征'],
+          ['瑶绣绷架', 25, '瑶绣：国家级非物质文化遗产'],
+          ['草药香囊', 0, '草药香囊：瑶寨常用草本香囊，恢复一滴生命']
+        ]
+      };
+
+let G, ac, muted = localStorage.yaoMute === '1',
+    best = +localStorage.yaoBest || 0,
+    unlocked = +(localStorage.yaoUnlocked || 0),
+    bgImages = [],
+    currentBgIndex = 0,
+    itemImages = [],
+    obsImages = [];
+
+$('best').textContent = best;
+
+// 加载背景图片
+function loadBgImages() {
+  const bgNames = ['1.png', '2.png', '3.png', '4.png'];
+  bgNames.forEach((name, index) => {
+    const img = new Image();
+    img.src = name;
+    img.onload = () => {
+      bgImages[index] = img;
+      console.log(`背景图片 ${name} 加载成功`);
+    };
+    img.onerror = () => {
+      console.error(`背景图片 ${name} 加载失败`);
+    };
+  });
+}
+
+// 音频加载
+let bgmAudio = null;
+let failAudio = null;
+
+function loadAudios() {
+  bgmAudio = new Audio('bgm.mp3');
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0.3;
+  bgmAudio.preload = 'auto';
+
+  failAudio = new Audio('fail.mp3');
+  failAudio.preload = 'auto';
+
+  bgmAudio.addEventListener('canplaythrough', () => {
+    console.log('背景音乐加载成功');
+  });
+  bgmAudio.addEventListener('error', () => {
+    console.error('背景音乐加载失败');
+  });
+  failAudio.addEventListener('canplaythrough', () => {
+    console.log('失败音效加载成功');
+  });
+  failAudio.addEventListener('error', () => {
+    console.error('失败音效加载失败');
+  });
+}
+
+// 播放背景音乐
+function playBgm() {
+  if (muted || !bgmAudio || !bgmAudio.paused) return;
+  bgmAudio.play().catch(() => {});
+}
+
+// 暂停背景音乐
+function pauseBgm() {
+  if (bgmAudio && !bgmAudio.paused) {
+    bgmAudio.pause();
+  }
+}
+
+// 播放失败音效
+function playFail() {
+  if (muted || !failAudio) return;
+  failAudio.currentTime = 0;
+  failAudio.play().catch(() => {});
+}
+
+// 初始化音频加载
+loadAudios();
+
+// 加载道具图片
+function loadItemImages() {
+  const itemNames = ['item_0.png', 'item_1.png', 'item_2.png', 'item_3.png', 'item_4.png'];
+  itemNames.forEach((name, index) => {
+    const img = new Image();
+    img.src = name;
+    img.onload = () => {
+      itemImages[index] = img;
+    };
+    img.onerror = () => {
+      console.error(`道具图片 ${name} 加载失败`);
+    };
+  });
+}
+
+// 加载障碍物图片
+function loadObsImages() {
+  const obsNames = ['obs_0.png', 'obs_1.png', 'obs_2.png', 'obs_3.png', 'obs_4.png', 'obs_5.png', 'obs_6.png', 'obs_7.png'];
+  obsNames.forEach((name, index) => {
+    const img = new Image();
+    img.src = name;
+    img.onload = () => {
+      obsImages[index] = img;
+    };
+    img.onerror = () => {
+      console.error(`障碍物图片 ${name} 加载失败`);
+    };
+  });
+}
+
+// 初始化所有图片加载
+loadBgImages();
+loadItemImages();
+loadObsImages();
+
+function snd(f, d = .08, t = 'sine') {
+  if (muted) return;
+  ac ||= new (window.AudioContext || window.webkitAudioContext);
+  let o = ac.createOscillator(), g = ac.createGain();
+  o.type = t;
+  o.frequency.value = f;
+  g.gain.value = .07;
+  o.connect(g);
+  g.connect(ac.destination);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d);
+  o.start();
+  o.stop(ac.currentTime + d);
+}
+
+function R() {
+  let r = W.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = r.width * d;
+  cv.height = r.height * d;
+  x.setTransform(d, 0, 0, d, 0, 0);
+  if (G) {
+    G.w = r.width;
+    G.h = r.height;
+    G.ground = r.height * cfg.gr;
+    G.p.x = Math.max(55, r.width * .12);
+    if (!G.run) G.p.y = G.ground - G.p.h;
+  }
+}
+addEventListener('resize', R);
+
+function reset() {
+  G = {
+    run: 1,
+    last: performance.now(),
+    t: 0,
+    bg: 0,
+    w: 0,
+    h: 0,
+    ground: 0,
+    sp: cfg.base,
+    score: 0,
+    dist: 0,
+    cnt: 0,
+    hp: cfg.maxHp,
+    inv: 0,
+    combo: 0,
+    ct: 0,
+    obs: [],
+    its: [],
+    no: 1,
+    ni: .8,
+    stage: unlocked,
+    bgTimer: 0,
+    bgSwitchInterval: 10,
+    bgTransition: 0,
+    bgPrevIndex: -1,
+    bgNextIndex: -1,
+    p: {
+      x: 0,
+      y: 0,
+      w: 48,
+      h: 88,
+      vy: 0,
+      on: 1,
+      a: 0,
+      jumps: 0
+    }
+  };
+  R();
+  G.p.y = G.ground - G.p.h;
+  $('start').classList.add('hidden');
+  $('over').className = 'hidden absolute inset-0 z-40 items-center justify-center bg-[#0f2545]/85 backdrop-blur p-4';
+  // 随机选择背景图片
+  const loadedImages = bgImages.filter(img => img && img.complete);
+  currentBgIndex = loadedImages.length > 0 ? Math.floor(Math.random() * loadedImages.length) : 0;
+  playBgm();
+  loop(G.last);
+}
+
+function rnd(a, b) {
+  return a + Math.random() * (b - a);
+}
+
+function hit(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function jump() {
+  if (G && G.run && G.p.jumps < cfg.maxJump) {
+    G.p.vy = -cfg.j;
+    G.p.on = 0;
+    G.p.jumps++;
+    snd(G.p.jumps === 1 ? 520 : 680, .08, 'triangle');
+  }
+}
+
+function switchBackground() {
+  const loadedImages = bgImages.filter(img => img && img.complete);
+  if (loadedImages.length > 1 && G && G.bgPrevIndex < 0 && G.bgNextIndex < 0) {
+    let newIndex = Math.floor(Math.random() * loadedImages.length);
+    while (newIndex === currentBgIndex) {
+      newIndex = Math.floor(Math.random() * loadedImages.length);
+    }
+    G.bgPrevIndex = currentBgIndex;
+    G.bgNextIndex = newIndex;
+    G.bgTransition = 0;
+  }
+}
+
+function tip(s) {
+  let e = $('tip');
+  e.textContent = s;
+  e.className = 'absolute left-1/2 top-24 z-20 max-w-[90%] px-4 py-3 rounded-2xl bg-[#1a365d]/95 border-2 border-yellow-300 text-yellow-100 text-center shadow-xl p';
+  setTimeout(() => e.classList.add('hidden'), 950);
+}
+
+function spawnO() {
+  let i = Math.random() * 8 | 0, 
+      w = [56, 64, 76, 48, 92, 92, 70, 68][i], 
+      h = [62, 42, 38, 45, 34, 28, 35, 52][i];
+  G.obs.push({
+    i,
+    x: G.w + 40,
+    y: G.ground - h,
+    w,
+    h
+  });
+}
+
+function spawnI() {
+  let isHeal = Math.random() < cfg.healRate;
+  G.its.push({
+    i: isHeal ? 4 : Math.random() * 4 | 0,
+    x: G.w + 40,
+    y: G.ground - rnd(130, 230),
+    r: isHeal ? 24 : 22
+  });
+}
+
+function upd(dt) {
+  G.t += dt;
+  if (G.inv > 0) G.inv -= dt;
+  G.dist += G.sp * dt / 10;
+  G.score += G.sp * dt / 100 * .1;
+  G.sp = Math.min(cfg.max, G.sp + cfg.gain * dt);
+  G.bg = (G.bg + G.sp * dt) % 2000;
+  G.no -= dt;
+  G.ni -= dt;
+
+  // 背景自动切换
+  G.bgTimer = (G.bgTimer || 0) + dt;
+  if (G.bgTimer >= G.bgSwitchInterval) {
+    G.bgTimer = 0;
+    switchBackground();
+  }
+
+  // 背景切换过渡：仅在 switchBackground 设置了 prev/next 时累加，否则会一直处在 (0,1) 却又不画图，配合 clearRect 背景会消失
+  if (G.bgPrevIndex >= 0 && G.bgNextIndex >= 0) {
+    G.bgTransition = (G.bgTransition || 0) + dt;
+    if (G.bgTransition >= 1) {
+      G.bgTransition = 0;
+      currentBgIndex = G.bgNextIndex;
+      G.bgPrevIndex = -1;
+      G.bgNextIndex = -1;
+    }
+  } else {
+    G.bgTransition = 0;
+  }
+
+  if (G.no < 0) {
+    spawnO();
+    G.no = rnd(1.05, 1.85) * cfg.base / G.sp;
+  }
+  if (G.ni < 0) {
+    spawnI();
+    G.ni = rnd(.85, 1.55) * cfg.base / G.sp;
+  }
+
+  let p = G.p;
+  p.a += dt * 12;
+  p.vy += cfg.g * dt;
+  p.y += p.vy * dt;
+  if (p.y > G.ground - p.h) {
+    p.y = G.ground - p.h;
+    p.vy = 0;
+    p.on = 1;
+    p.jumps = 0;
+  }
+  G.ct > 0 ? G.ct -= dt : G.combo = 0;
+
+  for (let o of G.obs) {
+    o.x -= G.sp * dt;
+    if (G.inv <= 0 && hit(
+      { x: p.x + 10, y: p.y + 8, w: p.w - 20, h: p.h - 8 },
+      { x: o.x + 8, y: o.y + 8, w: o.w - 16, h: o.h - 8 }
+    )) {
+      G.hp = Math.max(0, G.hp - 1);
+      G.inv = .75;
+      G.combo = 0;
+      tip('碰撞受伤：生命 -1');
+      snd(220, .12, 'sawtooth');
+      if (G.hp <= 0) return end();
+    }
+  }
+  G.obs = G.obs.filter(o => o.x + o.w > -80);
+
+  for (let it of G.its) {
+    it.x -= G.sp * dt;
+    
+    // 道具动画效果
+    if (!it.anim) it.anim = 0;
+    it.anim += dt * 3;
+    
+    // 检测碰撞
+    if (hit(
+      { x: p.x + 8, y: p.y + 6, w: p.w - 16, h: p.h - 10 },
+      { x: it.x - it.r, y: it.y - it.r, w: it.r * 2, h: it.r * 2 }
+    )) {
+      it.got = 1;
+      it.gotTime = 0;
+      it.gotX = it.x;
+      it.gotY = it.y;
+      
+      if (it.i === 4) {
+        // 草药香囊：恢复生命
+        if (G.hp < cfg.maxHp) {
+          G.hp++;
+          tip(cfg.it[it.i][2] + '（生命+1）');
+          // 清脆的治疗音效：上升音阶
+          snd(880, .06, 'sine');
+          setTimeout(() => snd(1100, .06, 'sine'), 50);
+          setTimeout(() => snd(1320, .08, 'sine'), 100);
+          // 治疗特效
+          it.healEffect = true;
+        } else {
+          tip(cfg.it[it.i][2] + '（生命已满）');
+          snd(660, .08, 'sine');
+        }
+      } else {
+        // 普通道具：加分
+        G.cnt++;
+        G.combo++;
+        G.ct = 2.2;
+        let bonus = cfg.it[it.i][1] + (G.combo - 1) * 5;
+        G.score += bonus;
+        
+        // 显示加分文字
+        it.scoreText = '+' + bonus;
+        if (G.combo > 1) it.comboText = 'x' + G.combo;
+        
+        tip(cfg.it[it.i][2] + (G.combo > 1 ? ' 连击×' + G.combo + ' +' + bonus : ' +' + bonus));
+        
+        // 清脆的收集音效：使用三角波和正弦波混合
+        const baseTones = [1047, 1175, 1319, 1480]; // C6, D6, E6, F#6 更高音阶
+        const tone = baseTones[it.i] || 1319;
+        
+        // 主音效：清脆的叮当声
+        snd(tone, .05, 'triangle');
+        setTimeout(() => snd(tone * 1.5, .04, 'sine'), 40);
+        
+        // 连击音效：更清脆的上升音阶
+        if (G.combo > 1) {
+          setTimeout(() => {
+            snd(1760 + G.combo * 88, .04, 'sine');
+            setTimeout(() => snd(2093 + G.combo * 88, .03, 'sine'), 35);
+          }, 80);
+        }
+      }
+    }
+    
+    // 更新收集动画
+    if (it.got && it.gotTime !== undefined) {
+      it.gotTime += dt;
+    }
+  }
+  G.its = G.its.filter(i => i.x + i.r > -60 && (!i.got || (i.gotTime !== undefined && i.gotTime < 0.8)));
+
+  let s = G.score | 0, st = s >= 2000 ? 2 : s >= 1000 ? 1 : 0;
+  if (st > unlocked) {
+    unlocked = st;
+    localStorage.yaoUnlocked = st;
+    tip('解锁新场景：' + ['吊脚楼群', '梯田景观', '风雨桥'][st]);
+    snd(740, .1);
+    setTimeout(() => snd(990, .12), 90);
+  }
+  G.stage = Math.max(st, unlocked);
+
+  $('score').textContent = s;
+  $('dist').textContent = (G.dist | 0) + 'm';
+  $('cnt').textContent = G.cnt;
+  let hpHtml = '';
+  for (let i = 0; i < G.hp; i++) {
+    hpHtml += `<span class="silver-heart"></span>`;
+  }
+  for (let i = G.hp; i < cfg.maxHp; i++) {
+    hpHtml += `<span class="silver-heart heart-cracked"></span>`;
+  }
+  $('hp').innerHTML = hpHtml;
+  $('scene').textContent = ['吊脚楼群', '梯田景观', '风雨桥'][G.stage];
+}
+
+function end() {
+  G.run = 0;
+  W.classList.add('s');
+  setTimeout(() => W.classList.remove('s'), 350);
+  snd(160, .25, 'sawtooth');
+  playFail();
+  pauseBgm();
+  let s = G.score | 0;
+  if (s > best) {
+    best = s;
+    localStorage.yaoBest = s;
+  }
+  $('best').textContent = best;
+  $('fs').textContent = s;
+  $('fd').textContent = (G.dist | 0) + 'm';
+  $('fi').textContent = G.cnt;
+  $('over').className = 'absolute inset-0 z-40 flex items-center justify-center bg-[#0f2545]/85 backdrop-blur p-4';
+}
+
+function sky() {
+  const loadedImages = bgImages.filter(img => img && img.complete);
+  if (loadedImages.length === 0) {
+    let g = x.createLinearGradient(0, 0, 0, G.h);
+    g.addColorStop(0, '#87CEEB');
+    g.addColorStop(0.4, '#B0E0E6');
+    g.addColorStop(0.7, '#E0F4FF');
+    g.addColorStop(1, '#FFF5E6');
+    x.fillStyle = g;
+    x.fillRect(0, 0, G.w, G.h);
+    return;
+  }
+
+  let img = bgImages[currentBgIndex];
+  if (!img || !img.complete) {
+    img = loadedImages[0];
+    currentBgIndex = bgImages.indexOf(img);
+  }
+  const scale = Math.max(G.w / img.width, G.h / img.height);
+  const w = img.width * scale;
+  const h = img.height * scale;
+  const dx = (G.w - w) / 2;
+  const dy = (G.h - h) / 2;
+
+  const fading = G && G.bgTransition > 0 && G.bgTransition < 1 && G.bgPrevIndex >= 0 && G.bgNextIndex >= 0;
+  if (fading) {
+    const fadeOut = 1 - G.bgTransition;
+    const fadeIn = G.bgTransition;
+    const oldImg = bgImages[G.bgPrevIndex];
+    const newImg = bgImages[G.bgNextIndex];
+    if (oldImg && oldImg.complete) {
+      const oldScale = Math.max(G.w / oldImg.width, G.h / oldImg.height);
+      const oldW = oldImg.width * oldScale;
+      const oldH = oldImg.height * oldScale;
+      const oldDx = (G.w - oldW) / 2;
+      const oldDy = (G.h - oldH) / 2;
+      x.globalAlpha = fadeOut;
+      x.drawImage(oldImg, oldDx, oldDy, oldW, oldH);
+      x.globalAlpha = 1;
+    }
+    if (newImg && newImg.complete) {
+      const newScale = Math.max(G.w / newImg.width, G.h / newImg.height);
+      const newW = newImg.width * newScale;
+      const newH = newImg.height * newScale;
+      const newDx = (G.w - newW) / 2;
+      const newDy = (G.h - newH) / 2;
+      x.globalAlpha = fadeIn;
+      x.drawImage(newImg, newDx, newDy, newW, newH);
+      x.globalAlpha = 1;
+    }
+    if ((!oldImg || !oldImg.complete) && (!newImg || !newImg.complete))
+      x.drawImage(img, dx, dy, w, h);
+  } else {
+    x.drawImage(img, dx, dy, w, h);
+  }
+}
+
+function ground() {
+  const g = G.ground, w = G.w, h = G.h;
+  const scroll = (G.bg * 0.38) % 48;
+
+  x.fillStyle = '#4a3018';
+  x.fillRect(0, g + 28, w, h - g - 28);
+  x.fillStyle = '#5b3a1e';
+  x.fillRect(0, g, w, h - g);
+
+  // 织锦式菱格（靛蓝 + 土金线，仿瑶绣几何骨架）
+  x.save();
+  x.beginPath();
+  x.rect(0, g + 6, w, 22);
+  x.clip();
+  const cell = 24;
+  for (let sx = -scroll % cell; sx < w + cell; sx += cell) {
+    for (let row = 0; row < 3; row++) {
+      const oy = g + 8 + row * 10;
+      const ox = sx + (row % 2 ? cell / 2 : 0);
+      x.beginPath();
+      x.moveTo(ox, oy + 5);
+      x.lineTo(ox + 12, oy);
+      x.lineTo(ox + 24, oy + 5);
+      x.lineTo(ox + 12, oy + 10);
+      x.closePath();
+      x.strokeStyle = '#1a365d';
+      x.lineWidth = 1.4;
+      x.stroke();
+      x.strokeStyle = '#a16207';
+      x.lineWidth = 0.85;
+      x.stroke();
+    }
+  }
+  x.restore();
+
+  // 简化八角花（八角星），错落排布
+  x.save();
+  x.beginPath();
+  x.rect(0, g + 30, w, Math.max(8, h - g - 30));
+  x.clip();
+  const step = 52;
+  const phase = (G.bg * 0.22) % step;
+  let starCol = 0;
+  for (let sx = -phase; sx < w + step; sx += step) {
+    const cy = g + 46 + (starCol % 2) * 20;
+    starCol++;
+    const cx = sx + step / 2;
+    const R = 9, r = 3.5;
+    x.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + i * (Math.PI / 4);
+      const rad = i % 2 === 0 ? R : r;
+      const px = cx + Math.cos(a) * rad;
+      const py = cy + Math.sin(a) * rad;
+      if (i === 0) x.moveTo(px, py);
+      else x.lineTo(px, py);
+    }
+    x.closePath();
+    x.fillStyle = '#6b4423';
+    x.fill();
+    x.strokeStyle = '#d4a574';
+    x.lineWidth = 1.1;
+    x.stroke();
+    x.strokeStyle = '#7f1d1d';
+    x.lineWidth = 0.6;
+    x.stroke();
+  }
+  x.restore();
+
+  // 靛蓝「回纹」细带（直角折线连续，草带之上）
+  const bandTop = g - 26, bandH = 8;
+  x.fillStyle = '#0f172a';
+  x.fillRect(0, bandTop, w, bandH);
+  const hScroll = (G.bg * 0.32) % 20;
+  const u = 20;
+  x.lineJoin = 'miter';
+  x.lineCap = 'square';
+  x.beginPath();
+  let started = false;
+  for (let hx = -hScroll; hx < w + u; hx += u) {
+    const px = hx, py = bandTop + 1;
+    if (!started) {
+      x.moveTo(px, py + 5);
+      started = true;
+    } else x.lineTo(px, py + 5);
+    x.lineTo(px, py);
+    x.lineTo(px + 7, py);
+    x.lineTo(px + 7, py + 4);
+    x.lineTo(px + 3, py + 4);
+    x.lineTo(px + 3, py + 2);
+    x.lineTo(px + 17, py + 2);
+    x.lineTo(px + 17, py + 5);
+    x.lineTo(px + u, py + 5);
+  }
+  x.strokeStyle = '#1e3a8a';
+  x.lineWidth = 1.45;
+  x.stroke();
+  x.strokeStyle = 'rgba(147,197,253,.35)';
+  x.lineWidth = 0.65;
+  x.stroke();
+
+  // 草地
+  x.fillStyle = '#14532d';
+  x.fillRect(0, g - 18, w, 22);
+  x.fillStyle = '#166534';
+  x.fillRect(0, g - 16, w, 20);
+
+  // 草缘「牙子」边饰 + 细金线（常见瑶绣边饰意象）
+  x.strokeStyle = '#ca8a04';
+  x.lineWidth = 1.5;
+  x.beginPath();
+  const tooth = 10;
+  const s2 = (scroll * 1.2) % tooth;
+  for (let px = -s2; px < w + tooth; px += tooth) {
+    x.moveTo(px, g - 14);
+    x.lineTo(px + tooth / 2, g - 20);
+    x.lineTo(px + tooth, g - 14);
+  }
+  x.stroke();
+  x.strokeStyle = '#fde68a';
+  x.lineWidth = 0.75;
+  x.beginPath();
+  x.moveTo(0, g - 16);
+  x.lineTo(w, g - 16);
+  x.stroke();
+}
+
+function player() {
+  let p = G.p, run = Math.sin(p.a), step = Math.cos(p.a), cx = p.x + p.w / 2, y = p.y, jump = !p.on;
+  x.save();
+  x.translate(cx, y);
+  if (jump) x.rotate(Math.sin(G.t * 8) * .06 - 0.05);
+  let bob = p.on ? Math.abs(step) * 2 : 0;
+  x.translate(0, bob);
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+
+  // 影子
+  x.globalAlpha = .22;
+  x.fillStyle = '#000';
+  x.beginPath();
+  x.ellipse(0, 91, 28, 6, 0, 0, 7);
+  x.fill();
+  x.globalAlpha = 1;
+
+  // 后侧腿
+  x.strokeStyle = '#5b2b15';
+  x.lineWidth = 8;
+  x.beginPath();
+  x.moveTo(-9, 59);
+  x.lineTo(-18 - run * 9, 74 + (jump ? -6 : 0));
+  x.lineTo(-25 - run * 12, 88);
+  x.moveTo(9, 59);
+  x.lineTo(17 + run * 11, 74);
+  x.lineTo(24 + run * 13, 88);
+  x.stroke();
+
+  // 鞋
+  x.fillStyle = '#111827';
+  x.beginPath();
+  x.ellipse(-25 - run * 12, 89, 10, 4, 0, 0, 7);
+  x.ellipse(24 + run * 13, 89, 10, 4, 0, 0, 7);
+  x.fill();
+
+  // 裙摆与百褶
+  x.fillStyle = '#233e62';
+  x.beginPath();
+  x.moveTo(-28, 55);
+  x.quadraticCurveTo(0, 65 + jump * 4, 28, 55);
+  x.lineTo(20 + run * 4, 84);
+  x.quadraticCurveTo(0, 92, -20 - run * 4, 84);
+  x.closePath();
+  x.fill();
+  x.strokeStyle = '#1e3a8a';
+  x.lineWidth = 2;
+  for (let i = -18; i <= 18; i += 9) {
+    x.beginPath();
+    x.moveTo(i, 60);
+    x.lineTo(i * .65 + run * 2, 86);
+    x.stroke();
+  }
+
+  // 身体：靛蓝上衣和红色腰带
+  x.fillStyle = '#1a365d';
+  x.beginPath();
+  x.roundRect ? x.roundRect(-22, 20, 44, 42, 8) : x.rect(-22, 20, 44, 42);
+  x.fill();
+  x.fillStyle = '#244c7a';
+  x.fillRect(-17, 25, 34, 11);
+  x.strokeStyle = '#ffffff';
+  x.lineWidth = 2;
+  x.beginPath();
+  x.moveTo(-15, 34);
+  x.lineTo(15, 34);
+  x.moveTo(-10, 44);
+  x.lineTo(10, 44);
+  x.stroke();
+  x.fillStyle = '#991b1b';
+  x.fillRect(-24, 55, 48, 8);
+
+  // 手臂摆动
+  x.strokeStyle = '#1a365d';
+  x.lineWidth = 8;
+  x.beginPath();
+  x.moveTo(-17, 28);
+  x.lineTo(-31 - run * 12, 45 + step * 4);
+  x.lineTo(-25 - run * 14, 58);
+  x.moveTo(17, 28);
+  x.lineTo(31 + run * 12, 45 - step * 4);
+  x.lineTo(25 + run * 14, 58);
+  x.stroke();
+  x.strokeStyle = '#d7a06b';
+  x.lineWidth = 5;
+  x.beginPath();
+  x.moveTo(-25 - run * 14, 58);
+  x.lineTo(-22 - run * 14, 61);
+  x.moveTo(25 + run * 14, 58);
+  x.lineTo(22 + run * 14, 61);
+  x.stroke();
+
+  // 颈部与脸部
+  x.fillStyle = '#d7a06b';
+  x.fillRect(-6, 15, 12, 10);
+  x.beginPath();
+  x.arc(0, 7, 15, 0, 7);
+  x.fill();
+
+  // 头发
+  x.fillStyle = '#111827';
+  x.beginPath();
+  x.arc(0, 2, 17, 3.1, 6.25);
+  x.quadraticCurveTo(17, 10, 10, 19);
+  x.lineTo(-10, 19);
+  x.quadraticCurveTo(-17, 10, -17, 2);
+  x.fill();
+
+  // 脸
+  x.fillStyle = '#d7a06b';
+  x.beginPath();
+  x.arc(0, 8, 13, 0, 7);
+  x.fill();
+  x.fillStyle = '#111827';
+  x.beginPath();
+  x.arc(-5, 6, 2, 0, 7);
+  x.arc(5, 6, 2, 0, 7);
+  x.fill();
+  x.strokeStyle = '#991b1b';
+  x.lineWidth = 1.5;
+  x.beginPath();
+  x.arc(0, 12, 4, 0, 3.14);
+  x.stroke();
+
+  // 银饰头冠、耳饰和胸饰
+  x.fillStyle = '#e5e7eb';
+  x.beginPath();
+  x.arc(0, -8, 19, 3.14, 6.28);
+  x.fill();
+  x.strokeStyle = '#f8fafc';
+  x.lineWidth = 3;
+  x.beginPath();
+  x.moveTo(-23, -4);
+  x.quadraticCurveTo(0, -30 - jump * 3, 23, -4);
+  x.stroke();
+  x.fillStyle = '#ffffff';
+  for (let i = -3; i <= 3; i++) {
+    let sx = i * 7, sy = -12 - Math.abs(i) * 2 + (jump ? Math.sin(G.t * 10 + i) * 2 : 0);
+    x.beginPath();
+    x.arc(sx, sy, 3, 0, 7);
+    x.fill();
+  }
+  x.fillStyle = '#e5e7eb';
+  [-18, 18].forEach(s => {
+    x.beginPath();
+    x.arc(s, 10 + jump * Math.sin(G.t * 9 + s), 4, 0, 7);
+    x.fill();
+  });
+  x.strokeStyle = '#f8fafc';
+  x.lineWidth = 2;
+  x.beginPath();
+  x.moveTo(0, 28);
+  x.lineTo(0, 50);
+  x.moveTo(-8, 33);
+  x.lineTo(8, 33);
+  x.stroke();
+
+  x.restore();
+}
+
+function drawO(o) {
+  x.save();
+  x.translate(o.x, o.y);
+  x.shadowBlur = 0;
+  x.shadowOffsetX = 0;
+  x.shadowOffsetY = 0;
+  x.shadowColor = 'transparent';
+
+  const img = obsImages[o.i];
+
+  if (img && img.complete) {
+    x.drawImage(img, -o.w/2, -o.h/2, o.w, o.h);
+  } else {
+    if (o.i === 0) {
+      x.fillStyle = '#4b2a13';
+      x.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+      x.fillStyle = '#111';
+      x.beginPath(); x.arc(0, -o.h/4, o.w/4, 0, 7); x.fill();
+    } else if (o.i === 1) {
+      x.fillStyle = '#8B4513';
+      x.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+    } else if (o.i === 2) {
+      x.fillStyle = '#b45309';
+      x.beginPath(); x.ellipse(0, -o.h/4, o.w/2, o.h/2, 0, 0, 7); x.fill();
+    } else if (o.i === 3) {
+      x.fillStyle = '#6b7280';
+      x.beginPath(); x.ellipse(0, 0, o.w/2, o.h/2, 0, 0, 7); x.fill();
+    } else if (o.i === 4) {
+      x.fillStyle = '#5b2b15';
+      x.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+    } else if (o.i === 5) {
+      x.fillStyle = '#0f172a';
+      x.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+      x.fillStyle = '#1f2937';
+      x.fillRect(-o.w/2 + 8, -o.h/2 + 5, o.w - 16, 10);
+    } else if (o.i === 6) {
+      x.fillStyle = '#92400e';
+      x.rotate(-.14);
+      x.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+      x.fillRect(-o.w/2 + 8, -o.h/2 + 8, o.w - 10, 12);
+    } else {
+      x.fillStyle = '#166534';
+      x.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+    }
+  }
+  x.restore();
+}
+
+function drawI(it) {
+  x.save();
+  x.translate(it.x, it.y);
+  x.shadowBlur = 0;
+  x.shadowOffsetX = 0;
+  x.shadowOffsetY = 0;
+  x.shadowColor = 'transparent';
+
+  const imgSize = it.r ? it.r * 2 : 44;
+  const img = itemImages[it.i];
+
+  // 收集动画效果
+  if (it.got && it.gotTime !== undefined) {
+    const t = it.gotTime;
+    const scale = 1 + t * 2;
+    const alpha = 1 - t / 0.8;
+    x.globalAlpha = Math.max(0, alpha);
+    x.scale(scale, scale);
+    
+    // 治疗特效：绿色光环
+    if (it.healEffect) {
+      x.strokeStyle = '#22c55e';
+      x.lineWidth = 3;
+      x.globalAlpha = alpha * 0.8;
+      x.beginPath();
+      x.arc(0, 0, imgSize/2 + t * 30, 0, Math.PI * 2);
+      x.stroke();
+      x.globalAlpha = alpha * 0.5;
+      x.beginPath();
+      x.arc(0, 0, imgSize/2 + t * 40, 0, Math.PI * 2);
+      x.stroke();
+    }
+    
+    // 加分文字显示
+    if (it.scoreText) {
+      x.globalAlpha = alpha;
+      x.font = 'bold 20px Arial';
+      x.fillStyle = '#fbbf24';
+      x.strokeStyle = '#000';
+      x.lineWidth = 3;
+      x.strokeText(it.scoreText, 0, -30 - t * 40);
+      x.fillText(it.scoreText, 0, -30 - t * 40);
+      
+      if (it.comboText) {
+        x.font = 'bold 16px Arial';
+        x.fillStyle = '#ef4444';
+        x.strokeText(it.comboText, 0, -10 - t * 40);
+        x.fillText(it.comboText, 0, -10 - t * 40);
+      }
+    }
+    
+    x.globalAlpha = Math.max(0, alpha);
+  } else {
+    // 未收集时的浮动动画
+    const float = Math.sin((it.anim || 0) * Math.PI * 2) * 8;
+    x.translate(0, float);
+    
+    // 发光效果
+    const glowColors = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
+    x.shadowBlur = 15;
+    x.shadowColor = glowColors[it.i] || '#3b82f6';
+    x.globalAlpha = 0.8 + Math.sin((it.anim || 0) * Math.PI * 4) * 0.2;
+  }
+
+  if (img && img.complete) {
+    x.drawImage(img, -imgSize/2, -imgSize/2, imgSize, imgSize);
+  } else {
+    x.fillStyle = '#7C3AED';
+    x.beginPath();
+    x.arc(0, 0, 20, 0, 7);
+    x.fill();
+  }
+
+  if (it.i === 4 && !it.got) {
+    x.fillStyle = '#16a34a';
+    x.beginPath(); x.arc(0, -imgSize/2 - 10, 6, 0, 7); x.fill();
+    x.beginPath(); x.arc(-7, -imgSize/2 - 8, 5, 0, 7); x.fill();
+    x.beginPath(); x.arc(7, -imgSize/2 - 8, 5, 0, 7); x.fill();
+  }
+
+  x.restore();
+}
+
+function render() {
+  // 背景图若有透明像素，不会盖住上一帧内容，障碍物会叠成横向拖影；每帧先整屏清空
+  x.globalCompositeOperation = 'source-over';
+  x.globalAlpha = 1;
+  if (G && G.w > 0 && G.h > 0) x.clearRect(0, 0, G.w, G.h);
+  sky();
+  ground();
+  G.its.forEach(drawI);
+  G.obs.forEach(drawO);
+  player();
+}
+
+function loop(n) {
+  if (!G.run) return;
+  let dt = Math.min((n - G.last) / 1000, .033);
+  G.last = n;
+  upd(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+$('go').onclick = reset;
+$('re').onclick = reset;
+$('mute').onclick = () => {
+  muted = !muted;
+  localStorage.yaoMute = muted ? '1' : '0';
+  if (muted) {
+    pauseBgm();
+  } else {
+    snd(660);
+    $('mute').classList.add('drum-shake');
+    setTimeout(() => $('mute').classList.remove('drum-shake'), 300);
+    if (G && G.run) playBgm();
+  }
+};
+
+addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    G && G.run ? jump() : reset();
+  } else if (e.code === 'KeyB') {
+    e.preventDefault();
+    switchBackground();
+  }
+});
+
+cv.addEventListener('pointerdown', jump);
+
+G = {
+  run: 0,
+  w: innerWidth,
+  h: innerHeight,
+  ground: innerHeight * .78,
+  bg: 0,
+  score: 0,
+  stage: unlocked,
+  obs: [],
+  its: [],
+  bgTimer: 0,
+  bgSwitchInterval: 10,
+  bgTransition: 0,
+  bgPrevIndex: -1,
+  bgNextIndex: -1,
+  p: {
+    x: 80,
+    y: 260,
+    w: 48,
+    h: 88,
+    vy: 0,
+    on: 1,
+    a: 0,
+    jumps: 0
+  }
+};
+R();
+let hpHtml = '';
+for (let i = 0; i < 3; i++) {
+  hpHtml += '<span class="silver-heart"></span>';
+}
+$('hp').innerHTML = hpHtml;
+render();
+console.log('游戏初始化完成');
+console.log('开始按钮:', $('go'));
+console.log('重置函数:', reset);
+console.log('按 B 键切换背景图片');
+</script>
+</body>
+</html>
